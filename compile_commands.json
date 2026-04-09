@@ -1,0 +1,14 @@
+[
+  {
+    "arguments": [
+      "/usr/bin/gcc",
+      "-c",
+      "-o",
+      "sort",
+      "main.c"
+    ],
+    "directory": "/home/zsm/Prj/sortVisualizer",
+    "file": "/home/zsm/Prj/sortVisualizer/main.c",
+    "output": "/home/zsm/Prj/sortVisualizer/sort"
+  }
+]

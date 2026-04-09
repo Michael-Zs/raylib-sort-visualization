@@ -1,0 +1,135 @@
+#include <raylib.h>
+#include <stdbool.h>
+#include <stdlib.h>
+#include <time.h>
+#include <unistd.h>
+
+#define WIDTH 900
+#define HEIGHT 800
+
+#define COUNT 100
+
+typedef enum { STAY, SWAP, DONE } sortState;
+
+int numbers[COUNT];
+
+int max(int a, int b) {
+  if (a > b) {
+    return a;
+  } else {
+    return b;
+  }
+}
+
+typedef struct {
+  int in;
+  int jn;
+  sortState stat;
+} sortPack;
+
+void drawLine(int idx, int n, Color c) {
+  int bar_height = (HEIGHT * 0.8 * n / COUNT);
+  int y = HEIGHT * 0.9 - bar_height;
+  int gap = (WIDTH / COUNT);
+  int diff = max(1, gap * 0.1);
+  int width = gap - diff;
+
+  DrawRectangle(idx * gap, y, width, bar_height, c);
+}
+
+void drawBars(sortPack p) {
+  for (int i = 0; i < COUNT; i++) {
+    Color c = RAYWHITE;
+    if (i == p.in || i == p.jn) {
+      if (p.stat == STAY) {
+        c = YELLOW;
+      } else {
+        c = GREEN;
+      }
+    }
+
+    if (p.stat == DONE) {
+      c = GREEN;
+    }
+    drawLine(i, numbers[i], c);
+  }
+}
+
+void initNumbers() {
+  srand(time(NULL));
+  for (int i = 0; i < COUNT; i++) {
+    numbers[i] = i + 1;
+  }
+  for (int i = 0; i < COUNT; i++) {
+    int idx = rand() % COUNT;
+
+    // Swap
+    int tmp = numbers[i];
+    numbers[i] = numbers[idx];
+    numbers[idx] = tmp;
+  }
+}
+
+void swap(int i, int j) {
+  int tmp = numbers[i];
+  numbers[i] = numbers[j];
+  numbers[j] = tmp;
+}
+
+bool isSorted() {
+  for (int i = 0; i < COUNT - 1; i++) {
+    if (numbers[i] > numbers[i + 1]) {
+      return false;
+    }
+  }
+  return true;
+}
+
+sortPack sort_step() {
+  sortPack p;
+
+  static int current_idx = 0;
+  int current_number = numbers[current_idx];
+  p.in = current_idx;
+  p.stat = STAY;
+  if (current_idx < COUNT - 1) {
+    p.jn = current_idx + 1;
+    int next_number = numbers[current_idx + 1];
+    if (next_number < current_number) {
+      swap(current_idx, current_idx + 1);
+      p.stat = SWAP;
+    }
+    current_idx++;
+  } else {
+    p.jn = current_idx;
+    current_idx = 0;
+  }
+
+  if (isSorted()) {
+    p.stat = DONE;
+  }
+
+  return p;
+}
+
+int main() {
+  SetTraceLogLevel(10);
+  InitWindow(WIDTH, HEIGHT, "sort visualizer");
+  initNumbers();
+
+  while (!WindowShouldClose()) {
+    ClearBackground(BLACK);
+    BeginDrawing();
+    // Draw something
+    sortPack stat = sort_step();
+    drawBars(stat);
+    EndDrawing();
+    if (stat.stat == DONE) {
+      break;
+    }
+    usleep(8000);
+  }
+
+  sleep(1);
+  CloseWindow();
+}
