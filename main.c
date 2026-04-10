@@ -115,6 +115,7 @@ sortPack sort_step() {
 int main() {
   SetTraceLogLevel(10);
   InitWindow(WIDTH, HEIGHT, "sort visualizer");
+  SetTargetFPS(300);
   initNumbers();
 
   while (!WindowShouldClose()) {
@@ -127,7 +128,6 @@ int main() {
     if (stat.stat == DONE) {
       break;
     }
-    usleep(8000);
   }
 
   sleep(1);
