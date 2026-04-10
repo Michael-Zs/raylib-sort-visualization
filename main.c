@@ -22,6 +22,14 @@ int max(int a, int b) {
   }
 }
 
+int min(int a, int b) {
+  if (a < b) {
+    return a;
+  } else {
+    return b;
+  }
+}
+
 typedef struct {
   int in;
   int jn;
@@ -86,6 +94,8 @@ bool isSorted() {
   return true;
 }
 
+// TODO: add cache, for skipping the ordered numbers( usually appears in the end
+// first)
 sortPack sort_step() {
   sortPack p;
 
@@ -113,6 +123,41 @@ sortPack sort_step() {
   return p;
 }
 
+sortPack sort_step_opt() {
+  sortPack p;
+
+  static int current_idx = 0;
+  static int skip_pose = 999999;
+  int current_number = numbers[current_idx];
+  p.in = current_idx;
+  p.stat = STAY;
+  if (current_idx < min(COUNT - 1, skip_pose)) {
+    p.jn = current_idx + 1;
+    int next_number = numbers[current_idx + 1];
+    if (next_number < current_number) {
+      swap(current_idx, current_idx + 1);
+      p.stat = SWAP;
+    }
+    current_idx++;
+  } else {
+    for (int i = COUNT - 2; i > 0; i--) {
+      // NOTE: maybe there's a +1 problem
+      if (numbers[i] > numbers[i + 1]) {
+        break;
+      }
+      skip_pose = i;
+    }
+    p.jn = current_idx;
+    current_idx = 0;
+  }
+
+  if (skip_pose == 1) {
+    p.stat = DONE;
+  }
+
+  return p;
+}
+
 int main(int argc, char **argv) {
 
   if (argc == 2) {
@@ -134,7 +179,7 @@ int main(int argc, char **argv) {
     ClearBackground(BLACK);
     BeginDrawing();
     // Draw something
-    sortPack stat = sort_step();
+    sortPack stat = sort_step_opt();
     drawBars(stat);
 
     char str[40];
