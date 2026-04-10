@@ -126,7 +126,8 @@ int main(int argc, char **argv) {
 
   SetTraceLogLevel(10);
   InitWindow(WIDTH, HEIGHT, "sort visualizer");
-  SetTargetFPS(COUNT * COUNT / 2);
+  int fps = COUNT * COUNT / 2;
+  SetTargetFPS(fps);
   initNumbers();
 
   while (!WindowShouldClose()) {
@@ -135,6 +136,11 @@ int main(int argc, char **argv) {
     // Draw something
     sortPack stat = sort_step();
     drawBars(stat);
+
+    char str[40];
+    sprintf(str, "fps should be:%d", fps);
+    DrawText(str, 10, 50, 30, RAYWHITE);
+    DrawFPS(10, 10);
     EndDrawing();
     if (stat.stat == DONE) {
       break;
