@@ -127,11 +127,14 @@ sortPack sort_step_opt() {
   sortPack p;
 
   static int current_idx = 0;
-  static int skip_pose = 999999;
+  static int skip_pose = -1;
+  if (skip_pose == -1) {
+    skip_pose = COUNT - 2;
+  }
   int current_number = numbers[current_idx];
   p.in = current_idx;
   p.stat = STAY;
-  if (current_idx < min(COUNT - 1, skip_pose)) {
+  if (current_idx <= skip_pose) {
     p.jn = current_idx + 1;
     int next_number = numbers[current_idx + 1];
     if (next_number < current_number) {
@@ -140,7 +143,7 @@ sortPack sort_step_opt() {
     }
     current_idx++;
   } else {
-    for (int i = COUNT - 2; i > 0; i--) {
+    for (int i = skip_pose; i > 0; i--) {
       // NOTE: maybe there's a +1 problem
       if (numbers[i] > numbers[i + 1]) {
         break;
