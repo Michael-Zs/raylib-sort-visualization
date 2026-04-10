@@ -174,7 +174,7 @@ int main(int argc, char **argv) {
 
   SetTraceLogLevel(10);
   InitWindow(WIDTH, HEIGHT, "sort visualizer");
-  int fps = COUNT * COUNT / 2;
+  int fps = COUNT * COUNT / 10;
   SetTargetFPS(fps);
   initNumbers();
 
