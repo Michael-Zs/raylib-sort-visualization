@@ -1,5 +1,6 @@
 #include <raylib.h>
 #include <stdbool.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
 #include <unistd.h>
@@ -7,11 +8,11 @@
 #define WIDTH 900
 #define HEIGHT 800
 
-#define COUNT 100
+int COUNT = 30;
 
 typedef enum { STAY, SWAP, DONE } sortState;
 
-int numbers[COUNT];
+int *numbers;
 
 int max(int a, int b) {
   if (a > b) {
@@ -112,10 +113,20 @@ sortPack sort_step() {
   return p;
 }
 
-int main() {
+int main(int argc, char **argv) {
+
+  if (argc == 2) {
+    sscanf(argv[1], "%d", &COUNT);
+  } else {
+    printf("Usage: %s count\n", argv[0]);
+    return 0;
+  }
+
+  numbers = malloc(sizeof(int) * COUNT);
+
   SetTraceLogLevel(10);
   InitWindow(WIDTH, HEIGHT, "sort visualizer");
-  SetTargetFPS(300);
+  SetTargetFPS(COUNT * COUNT / 2);
   initNumbers();
 
   while (!WindowShouldClose()) {
